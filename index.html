@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Relatórios Analíticos - TechSupport OS</title>
+  <meta name="description" content="Console de gerenciamento e relatórios analíticos de volumetria e SLA do TechSupport OS.">
+  
+  <!-- Google Fonts & Material Symbols -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+  
+  <!-- Estilos Organizacionais em CSS Dedicado -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- Overlay para fechar o menu lateral no mobile ao clicar fora -->
+  <div class="sidebar-overlay" id="sidebarOverlay" hidden></div>
+
+  <!-- Contêiner Dialog da Sidebar - Isolado para gerenciar acessibilidade modal (A11Y) -->
+  <div class="sidebar-dialog" id="sidebarDialog" hidden>
+    <aside class="sidebar" id="sidebarMenu" aria-labelledby="sidebarTitle">
+      <!-- Título de Acessibilidade Oculto (Anunciado por Leitores de Tela) -->
+      <h2 id="sidebarTitle" class="sr-only">Navegação principal</h2>
+      
+      <button class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Fechar menu lateral">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+      
+      <div class="sidebar-header">
+        <div class="sidebar-title">TechSupport OS</div>
+        <p class="sidebar-subtitle">Console de Gerenciamento</p>
+      </div>
+      
+      <nav class="sidebar-nav">
+        <a href="#" class="nav-item" aria-label="Acessar Visão Geral">
+          <span class="material-symbols-outlined">dashboard</span>
+          <span>Visão Geral</span>
+        </a>
+        <!-- Item ativo: Analytics -->
+        <a href="#" class="nav-item active" aria-label="Acessar Analytics (Seção Atual)">
+          <span class="material-symbols-outlined">analytics</span>
+          <span>Analytics</span>
+        </a>
+        <a href="#" class="nav-item" aria-label="Acessar Chamados">
+          <span class="material-symbols-outlined">confirmation_number</span>
+          <span>Chamados</span>
+        </a>
+        <a href="#" class="nav-item" aria-label="Acessar Equipes">
+          <span class="material-symbols-outlined">groups</span>
+          <span>Equipes</span>
+        </a>
+        <a href="#" class="nav-item" aria-label="Acessar Recursos">
+          <span class="material-symbols-outlined">inventory_2</span>
+          <span>Recursos</span>
+        </a>
+        <a href="#" class="nav-item" aria-label="Acessar Configurações">
+          <span class="material-symbols-outlined">settings</span>
+          <span>Configurações</span>
+        </a>
+      </nav>
+      
+      <div class="sidebar-footer">
+        <a href="#" class="footer-item" aria-label="Acessar Ajuda">
+          <span class="material-symbols-outlined">help</span>
+          <span>Ajuda</span>
+        </a>
+        <a href="#" class="footer-item" aria-label="Sair da Conta">
+          <span class="material-symbols-outlined">logout</span>
+          <span>Sair</span>
+        </a>
+      </div>
+    </aside>
+  </div>
+
+  <!-- App Shell - Envolve todo o conteúdo do dashboard para suporte à inertização (A11Y) -->
+  <div class="app-shell" id="appShell">
+    <div class="main-wrapper">
+      <div class="dashboard-container">
+        
+        <!-- Top Header / Cabeçalho Superior -->
+        <header class="top-header">
+          <div class="header-left">
+            <!-- Botão Hambúrguer Mobile com Acessibilidade ARIA -->
+            <button class="menu-toggle-btn" id="menuToggleBtn" aria-label="Abrir menu lateral" aria-expanded="false" aria-controls="sidebarDialog">
+              <span class="material-symbols-outlined">menu</span>
+            </button>
+            <span class="header-title" id="mainHeaderTitle">Relatórios Analíticos</span>
+            
+            <!-- Barra de Pesquisa Global (Focável via Ctrl+K / Cmd+K no desktop) -->
+            <div class="search-container" id="globalSearchContainer">
+              <span class="material-symbols-outlined search-icon" aria-hidden="true">search</span>
+              <input class="search-input" id="globalSearchInput" placeholder="Pesquisar relatórios... (⌘K)" type="text" aria-label="Pesquisar relatórios e indicadores">
+            </div>
+          </div>
+          
+          <div class="header-right">
+            <button class="header-action-btn" id="notificationBtn" aria-label="Ver Notificações">
+              <span class="material-symbols-outlined" aria-hidden="true">notifications</span>
+              <span class="notification-badge" aria-hidden="true"></span>
+            </button>
+            <button class="header-action-btn" id="calendarBtn" aria-label="Abrir Calendário">
+              <span class="material-symbols-outlined" aria-hidden="true">calendar_today</span>
+            </button>
+            <button class="header-action-btn" id="downloadBtn" aria-label="Baixar Relatório em PDF">
+              <span class="material-symbols-outlined" aria-hidden="true">download</span>
+            </button>
+            
+            <div class="header-divider" aria-hidden="true"></div>
+            
+            <!-- Perfil do Usuário -->
+            <div class="user-profile">
+              <div class="user-info">
+                <p class="user-name">Ricardo Silva</p>
+                <p class="user-role">Gestor de Operações</p>
+              </div>
+              <img alt="Foto de Perfil de Ricardo Silva" class="user-avatar" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBxKbqKbSbsMAvnA95G-hU_toFDB5V8_QHyCqxpPS7Ihqb3_4aPd9GAPvmUMXcABjVJqnc_VrodffXweRI-J68iE1j4Xgrjd1dCPNYqs93u5JNx4vIuINdccvnzfzV_JAcAywRYuL2cFP6h4hwg3fbJphNZBPNMwIkdAxHpv0PTB4BbGRI9tcAoesD8s_LpA76A_xebj2JnEb7U_AzmWy1Cpw_FWPG-rULQogQIA64aD_c3lkcOvA_4IZU4rCSRdLznYyIb87TFs1A" loading="lazy">
+            </div>
+          </div>
+        </header>
+
+        <!-- Dashboard Content Grid -->
+        <main class="main-content">
+          
+          <!-- Bento Metrics Grid -->
+          <section class="metrics-grid" aria-label="Métricas Principais">
+            <!-- Metric SLA Global -->
+            <article class="card" aria-label="SLA Global: 94%. Alta de 2,4 por cento.">
+              <div class="metric-header">
+                <div class="metric-icon-wrapper icon-sla" aria-hidden="true">
+                  <span class="material-symbols-outlined">verified</span>
+                </div>
+                <span class="trend-badge trend-up">
+                  <span class="material-symbols-outlined" aria-hidden="true">trending_up</span> +2.4%
+                </span>
+              </div>
+              <div>
+                <p class="metric-label">SLA Global</p>
+                <h3 class="metric-value">94%</h3>
+              </div>
+            </article>
+
+            <!-- Metric Tempo Médio Resposta -->
+            <article class="card" aria-label="Tempo Médio de Resposta: 1 hora e 15 minutos. Queda de 12 minutos.">
+              <div class="metric-header">
+                <div class="metric-icon-wrapper icon-time" aria-hidden="true">
+                  <span class="material-symbols-outlined">timer</span>
+                </div>
+                <span class="trend-badge trend-down">
+                  <span class="material-symbols-outlined" aria-hidden="true">trending_down</span> -12m
+                </span>
+              </div>
+              <div>
+                <p class="metric-label">Tempo Médio Resposta</p>
+                <h3 class="metric-value">1h 15min</h3>
+              </div>
+            </article>
+
+            <!-- Metric Chamados Resolvidos (Mês) -->
+            <article class="card" aria-label="Chamados Resolvidos no Mês: 1.240. Alta de 145.">
+              <div class="metric-header">
+                <div class="metric-icon-wrapper icon-resolved" aria-hidden="true">
+                  <span class="material-symbols-outlined">task_alt</span>
+                </div>
+                <span class="trend-badge trend-up">
+                  <span class="material-symbols-outlined" aria-hidden="true">trending_up</span> +145
+                </span>
+              </div>
+              <div>
+                <p class="metric-label">Chamados Resolvidos (Mês)</p>
+                <h3 class="metric-value">1.240</h3>
+              </div>
+            </article>
+
+            <!-- Metric Satisfação do Cliente -->
+            <article class="card" aria-label="Satisfação do Cliente: 4.8 de 5 estrelas. Meta de 4.5.">
+              <div class="metric-header">
+                <div class="metric-icon-wrapper icon-satisfaction" aria-hidden="true">
+                  <span class="material-symbols-outlined">star</span>
+                </div>
+                <span class="trend-badge trend-target">
+                  Meta: 4.5
+                </span>
+              </div>
+              <div>
+                <p class="metric-label">Satisfação do Cliente</p>
+                <h3 class="metric-value">4.8<span>/5</span></h3>
+              </div>
+            </article>
+          </section>
+
+          <!-- Chart Section (Volumetria) com Animação baseada em Variáveis CSS -->
+          <section class="chart-card" aria-label="Volumetria de Chamados nos últimos trinta dias">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Volumetria de Chamados</h2>
+                <p class="card-subtitle">Histórico de abertura de tickets nos últimos 30 dias</p>
+              </div>
+              <div class="chart-filters" role="group" aria-label="Filtro de período do gráfico">
+                <button class="filter-btn" aria-label="Filtrar por dia">Diário</button>
+                <button class="filter-btn active" aria-label="Filtrar por semana">Semanal</button>
+                <button class="filter-btn" aria-label="Filtrar por mês">Mensal</button>
+              </div>
+            </div>
+            
+            <!-- Bar Chart Container -->
+            <div class="chart-bars-container" id="barChartContainer">
+              <div class="chart-bar-wrapper">
+                <div class="chart-bar" style="--height: 40%;" data-value="Semana 1: 240" title="Semana 1: 240" tabindex="0" aria-label="Semana 1: 240 chamados abertos"></div>
+              </div>
+              <div class="chart-bar-wrapper">
+                <div class="chart-bar" style="--height: 65%;" data-value="Semana 2: 310" title="Semana 2: 310" tabindex="0" aria-label="Semana 2: 310 chamados abertos"></div>
+              </div>
+              <div class="chart-bar-wrapper">
+                <div class="chart-bar" style="--height: 85%;" data-value="Semana 3: 420" title="Semana 3: 420" tabindex="0" aria-label="Semana 3: 420 chamados abertos"></div>
+              </div>
+              <div class="chart-bar-wrapper">
+                <div class="chart-bar current" style="--height: 100%;" data-value="Semana Atual: 520" title="Semana atual: 520" tabindex="0" aria-label="Semana atual: 520 chamados abertos"></div>
+              </div>
+              <div class="chart-bar-wrapper">
+                <div class="chart-bar projected" style="--height: 60%;" data-value="Previsão Próx. Semana: 360" title="Previsão Prox. Semana" tabindex="0" aria-label="Previsão próxima semana: 360 chamados abertos"></div>
+              </div>
+            </div>
+            
+            <div class="chart-labels" aria-hidden="true">
+              <span>01 Out - 07 Out</span>
+              <span>08 Out - 14 Out</span>
+              <span>15 Out - 21 Out</span>
+              <span>22 Out - 28 Out</span>
+              <span>Previsão Prox. Semana</span>
+            </div>
+          </section>
+
+          <!-- Distribution & SLA Category Cards -->
+          <div class="info-section">
+            
+            <!-- Distribution Donut Card -->
+            <section class="info-card" aria-label="Distribuição de chamados por categoria">
+              <h2 class="card-title">Distribuição por Categoria</h2>
+              
+              <div class="donut-chart-wrapper">
+                <div class="donut-chart" id="categoryDonutChart" aria-label="Gráfico representativo da distribuição de categorias" role="img">
+                  <div class="donut-center-text">
+                    <span class="donut-total">1.240</span>
+                    <span class="donut-label">Total</span>
+                  </div>
+                </div>
+                
+                <ul class="donut-legend">
+                  <li class="legend-item">
+                    <div class="legend-color-label">
+                      <span class="legend-color color-ti" aria-hidden="true"></span>
+                      <span>Informática/TI</span>
+                    </div>
+                    <span class="legend-value">42%</span>
+                  </li>
+                  <li class="legend-item">
+                    <div class="legend-color-label">
+                      <span class="legend-color color-electrical" aria-hidden="true"></span>
+                      <span>Elétrica</span>
+                    </div>
+                    <span class="legend-value">18%</span>
+                  </li>
+                  <li class="legend-item">
+                    <div class="legend-color-label">
+                      <span class="legend-color color-building" aria-hidden="true"></span>
+                      <span>Predial/Civil</span>
+                    </div>
+                    <span class="legend-value">25%</span>
+                  </li>
+                  <li class="legend-item">
+                    <div class="legend-color-label">
+                      <span class="legend-color color-security" aria-hidden="true"></span>
+                      <span>Segurança Eletrônica</span>
+                    </div>
+                    <span class="legend-value">10%</span>
+                  </li>
+                  <li class="legend-item">
+                    <div class="legend-color-label">
+                      <span class="legend-color color-telecom" aria-hidden="true"></span>
+                      <span>Telecom</span>
+                    </div>
+                    <span class="legend-value">5%</span>
+                  </li>
+                </ul>
+              </div>
+            </section>
+
+            <!-- Category SLA Progress Bars Card -->
+            <section class="info-card" aria-label="SLA de resolução por categoria">
+              <h2 class="card-title">SLA por Categoria</h2>
+              
+              <div class="sla-list">
+                <div class="sla-item">
+                  <div class="sla-meta">
+                    <span>INFORMÁTICA/TI</span>
+                    <span>98.2%</span>
+                  </div>
+                  <div class="sla-progress-bg">
+                    <div class="sla-progress-bar bar-ti" style="width: 98.2%;" role="progressbar" aria-valuenow="98.2" aria-valuemin="0" aria-valuemax="100" aria-label="SLA Informática/TI: 98.2 por cento"></div>
+                  </div>
+                </div>
+                
+                <div class="sla-item">
+                  <div class="sla-meta">
+                    <span>ELÉTRICA</span>
+                    <span>82.5%</span>
+                  </div>
+                  <div class="sla-progress-bg">
+                    <div class="sla-progress-bar bar-electrical" style="width: 82.5%;" role="progressbar" aria-valuenow="82.5" aria-valuemin="0" aria-valuemax="100" aria-label="SLA Elétrica: 82.5 por cento"></div>
+                  </div>
+                </div>
+                
+                <div class="sla-item">
+                  <div class="sla-meta">
+                    <span>PREDIAL/CIVIL</span>
+                    <span>91.0%</span>
+                  </div>
+                  <div class="sla-progress-bg">
+                    <div class="sla-progress-bar bar-building" style="width: 91.0%;" role="progressbar" aria-valuenow="91" aria-valuemin="0" aria-valuemax="100" aria-label="SLA Predial/Civil: 91 por cento"></div>
+                  </div>
+                </div>
+                
+                <div class="sla-item">
+                  <div class="sla-meta">
+                    <span>SEGURANÇA ELETRÔNICA</span>
+                    <span>76.8%</span>
+                  </div>
+                  <div class="sla-progress-bg">
+                    <div class="sla-progress-bar bar-security" style="width: 76.8%;" role="progressbar" aria-valuenow="76.8" aria-valuemin="0" aria-valuemax="100" aria-label="SLA Segurança Eletrônica: 76.8 por cento"></div>
+                  </div>
+                </div>
+                
+                <div class="sla-item">
+                  <div class="sla-meta">
+                    <span>TELECOM</span>
+                    <span>95.4%</span>
+                  </div>
+                  <div class="sla-progress-bg">
+                    <div class="sla-progress-bar bar-telecom" style="width: 95.4%;" role="progressbar" aria-valuenow="95.4" aria-valuemin="0" aria-valuemax="100" aria-label="SLA Telecom: 95.4 por cento"></div>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <!-- Technicians Table Section (Tabela Responsiva Híbrida) -->
+          <section class="table-section" aria-label="Principais indicadores por técnico de suporte">
+            <div class="table-header">
+              <h2 class="card-title">Principais Indicadores por Técnico</h2>
+              <a href="#" class="table-link" id="fullReportLink" aria-label="Acessar painel completo de técnicos">
+                Ver relatório completo <span class="material-symbols-outlined">chevron_right</span>
+              </a>
+            </div>
+            
+            <!-- HÍBRIDO 1: Tabela de Desktop (Visível apenas em Desktop >= 768px) -->
+            <div class="tech-table-container">
+              <table class="tech-table" aria-label="Indicadores dos técnicos de suporte">
+                <thead>
+                  <tr>
+                    <th>Técnico</th>
+                    <th>Departamento</th>
+                    <th>Resolvidos (Mês)</th>
+                    <th class="text-center">Média Avaliação</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>
+                      <div class="tech-profile">
+                        <img alt="Foto de perfil de Lucas Amaral" class="tech-avatar" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBwdH8gNUa40dqY2yUDUbDBap5IKbxnPyOxYfXY5xDHCFsjHdygZlQIj0yLgxXs9202cfgJcaQvKXXd4IoyTHcq_U6_wGuDAhwZE12uHa4HXGWlrC3A0_2-IlyAhG0rth6lNOySEPoAK8gUsr1vQqHV216FdUOZStt_i0cggBy3ZAiavUkhgtYBlOTAFt99-tNFpmeTToAcC5PfYDlP8APJKe5b4n6SjsydHJu7-GbP9fdqOY8Nprnb_l-KVB-TBL1u3DL659vGHgM" loading="lazy">
+                        <span class="tech-name">Lucas Amaral</span>
+                      </div>
+                    </td>
+                    <td>
+                      <span class="badge-category badge-ti">TI / INFRA</span>
+                    </td>
+                    <td>
+                      <span class="tech-resolved-count">156</span>
+                    </td>
+                    <td>
+                      <div class="tech-rating" aria-label="Avaliação: 4.92 estrelas">
+                        <span class="material-symbols-outlined star-icon" aria-hidden="true">star</span>
+                        <span>4.92</span>
+                      </div>
+                    </td>
+                    <td>
+                      <div class="status-wrapper">
+                        <span class="status-dot available" aria-hidden="true"></span>
+                        <span class="status-text">Disponível</span>
+                      </div>
+                    </td>
+                  </tr>
+                  
+                  <tr>
+                    <td>
+                      <div class="tech-profile">
+                        <img alt="Foto de perfil de Mariana Costa" class="tech-avatar" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBGJMRF_bEMvEuD5iyRzHginIeZBK4PriYkaUm5UgCKqHm-mQI7qHgMhNoeEWGfM0NOuDxiGGyjfFcvmerA2gPR-mAD5Lk25whRraCxJYUzWRhWjaz_YeOMJ5a7T9qKzEMPgzg7pRmzo6ecv-X9Mr7LI1oLfp3pjnLbrz2gV8s3ub79eXecKvmydtlnYbxB6jzA9V9FxEapD499Vsr6FtjLaUWluuXHU8Sa3ABbzDq0BRNCBp1WcD_Ifwhrm2AWtF5JXgaUxyttNwE" loading="lazy">
+                        <span class="tech-name">Mariana Costa</span>
+                      </div>
+                    </td>
+                    <td>
+                      <span class="badge-category badge-electrical">ELÉTRICA</span>
+                    </td>
+                    <td>
+                      <span class="tech-resolved-count">142</span>
+                    </td>
+                    <td>
+                      <div class="tech-rating" aria-label="Avaliação: 4.88 estrelas">
+                        <span class="material-symbols-outlined star-icon" aria-hidden="true">star</span>
+                        <span>4.88</span>
+                      </div>
+                    </td>
+                    <td>
+                      <div class="status-wrapper">
+                        <span class="status-dot busy" aria-hidden="true"></span>
+                        <span class="status-text">Em Atendimento</span>
+                      </div>
+                    </td>
+                  </tr>
+                  
+                  <tr>
+                    <td>
+                      <div class="tech-profile">
+                        <img alt="Foto de perfil de Juliana Mendes" class="tech-avatar" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAIbmWfbAew0x0v73q5ZZ8P8yBgOOrBdurIeMavKFSuYedPPIO73jLfskfOH2Vhf5gvuBPRUjVqakWvjs7g3EBZQT0HpCkfmFAhVTjWjidu2dVSu4RbDoZMyB9DUhZUudHhAeiKWibVOOJ4_JkTxYFU8xjD8Xzsc7406Ra8_tFc0dbTQYFbEToLedB_mR6xUKM1w0VCRX5XShyWhY6hEF3JDDVp0uhWSHUf3OVeQ_Xf2kS-wFVc-jQsKKjdJUjoGkhbzul2AXUpIBk" loading="lazy">
+                        <span class="tech-name">Juliana Mendes</span>
+                      </div>
+                    </td>
+                    <td>
+                      <span class="badge-category badge-telecom">TELECOM</span>
+                    </td>
+                    <td>
+                      <span class="tech-resolved-count">128</span>
+                    </td>
+                    <td>
+                      <div class="tech-rating" aria-label="Avaliação: 4.85 estrelas">
+                        <span class="material-symbols-outlined star-icon" aria-hidden="true">star</span>
+                        <span>4.85</span>
+                      </div>
+                    </td>
+                    <td>
+                      <div class="status-wrapper">
+                        <span class="status-dot available" aria-hidden="true"></span>
+                        <span class="status-text">Disponível</span>
+                      </div>
+                    </td>
+                  </tr>
+                  
+                  <tr>
+                    <td>
+                      <div class="tech-profile">
+                        <img alt="Foto de perfil de Roberto Nunes" class="tech-avatar" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAqcZnK-rthrQBDJMrIFXOWpJjTuBX5hzWGH7gyMRwjpdxcwqnJKYiFEzN0iJFYuutr3VB1az8JOwrH29ONZ4HYlDkOKzzkDJUOYELdbZYPwpqkJmrKikE69vGVuGh4nhWp-iieu4P0pmul_yEOY1eBJR_svyd1DTiRbNjN1E07adlKJdI9q7W_skAO8gs1TVBWTK6lfodp5tlE-1bHqOx_XhUxIhFBiOVX_UKBmgEKlIMncnWDwi8Dtmt_AIsQi6VJm8zh0qUYANY" loading="lazy">
+                        <span class="tech-name">Roberto Nunes</span>
+                      </div>
+                    </td>
+                    <td>
+                      <span class="badge-category badge-building">PREDIAL</span>
+                    </td>
+                    <td>
+                      <span class="tech-resolved-count">110</span>
+                    </td>
+                    <td>
+                      <div class="tech-rating" aria-label="Avaliação: 4.75 estrelas">
+                        <span class="material-symbols-outlined star-icon" aria-hidden="true">star</span>
+                        <span>4.75</span>
+                      </div>
+                    </td>
+                    <td>
+                      <div class="status-wrapper">
+                        <span class="status-dot away" aria-hidden="true"></span>
+                        <span class="status-text">Ausente</span>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- HÍBRIDO 2: Cartões Mobile (Visível apenas em Mobile < 768px) -->
+            <div class="tech-cards-mobile" aria-label="Cards dos técnicos de suporte">
+              
+              <!-- Técnico 1 -->
+              <article class="tech-card-mobile" aria-label="Técnico Lucas Amaral, Departamento TI/Infra, 156 chamados resolvidos, nota 4.92, status Disponível">
+                <div class="tech-card-mobile-header">
+                  <div class="tech-profile">
+                    <img alt="Foto de perfil de Lucas Amaral" class="tech-avatar" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBwdH8gNUa40dqY2yUDUbDBap5IKbxnPyOxYfXY5xDHCFsjHdygZlQIj0yLgxXs9202cfgJcaQvKXXd4IoyTHcq_U6_wGuDAhwZE12uHa4HXGWlrC3A0_2-IlyAhG0rth6lNOySEPoAK8gUsr1vQqHV216FdUOZStt_i0cggBy3ZAiavUkhgtYBlOTAFt99-tNFpmeTToAcC5PfYDlP8APJKe5b4n6SjsydHJu7-GbP9fdqOY8Nprnb_l-KVB-TBL1u3DL659vGHgM" loading="lazy">
+                    <span class="tech-name">Lucas Amaral</span>
+                  </div>
+                  <span class="badge-category badge-ti">TI / INFRA</span>
+                </div>
+                <div class="tech-card-mobile-body">
+                  <span>Resolvidos no Mês:</span>
+                  <strong class="tech-resolved-count">156</strong>
+                </div>
+                <div class="tech-card-mobile-footer">
+                  <div class="tech-rating" aria-label="Avaliação: 4.92 estrelas">
+                    <span class="material-symbols-outlined star-icon" aria-hidden="true">star</span>
+                    <span>4.92</span>
+                  </div>
+                  <div class="status-wrapper">
+                    <span class="status-dot available" aria-hidden="true"></span>
+                    <span class="status-text">Disponível</span>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Técnico 2 -->
+              <article class="tech-card-mobile" aria-label="Técnico Mariana Costa, Departamento Elétrica, 142 chamados resolvidos, nota 4.88, status Em Atendimento">
+                <div class="tech-card-mobile-header">
+                  <div class="tech-profile">
+                    <img alt="Foto de perfil de Mariana Costa" class="tech-avatar" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBGJMRF_bEMvEuD5iyRzHginIeZBK4PriYkaUm5UgCKqHm-mQI7qHgMhNoeEWGfM0NOuDxiGGyjfFcvmerA2gPR-mAD5Lk25whRraCxJYUzWRhWjaz_YeOMJ5a7T9qKzEMPgzg7pRmzo6ecv-X9Mr7LI1oLfp3pjnLbrz2gV8s3ub79eXecKvmydtlnYbxB6jzA9V9FxEapD499Vsr6FtjLaUWluuXHU8Sa3ABbzDq0BRNCBp1WcD_Ifwhrm2AWtF5JXgaUxyttNwE" loading="lazy">
+                    <span class="tech-name">Mariana Costa</span>
+                  </div>
+                  <span class="badge-category badge-electrical">ELÉTRICA</span>
+                </div>
+                <div class="tech-card-mobile-body">
+                  <span>Resolvidos no Mês:</span>
+                  <strong class="tech-resolved-count">142</strong>
+                </div>
+                <div class="tech-card-mobile-footer">
+                  <div class="tech-rating" aria-label="Avaliação: 4.88 estrelas">
+                    <span class="material-symbols-outlined star-icon" aria-hidden="true">star</span>
+                    <span>4.88</span>
+                  </div>
+                  <div class="status-wrapper">
+                    <span class="status-dot busy" aria-hidden="true"></span>
+                    <span class="status-text">Em Atendimento</span>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Técnico 3 -->
+              <article class="tech-card-mobile" aria-label="Técnico Juliana Mendes, Departamento Telecom, 128 chamados resolvidos, nota 4.85, status Disponível">
+                <div class="tech-card-mobile-header">
+                  <div class="tech-profile">
+                    <img alt="Foto de perfil de Juliana Mendes" class="tech-avatar" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAIbmWfbAew0x0v73q5ZZ8P8yBgOOrBdurIeMavKFSuYedPPIO73jLfskfOH2Vhf5gvuBPRUjVqakWvjs7g3EBZQT0HpCkfmFAhVTjWjidu2dVSu4RbDoZMyB9DUhZUudHhAeiKWibVOOJ4_JkTxYFU8xjD8Xzsc7406Ra8_tFc0dbTQYFbEToLedB_mR6xUKM1w0VCRX5XShyWhY6hEF3JDDVp0uhWSHUf3OVeQ_Xf2kS-wFVc-jQsKKjdJUjoGkhbzul2AXUpIBk" loading="lazy">
+                    <span class="tech-name">Juliana Mendes</span>
+                  </div>
+                  <span class="badge-category badge-telecom">TELECOM</span>
+                </div>
+                <div class="tech-card-mobile-body">
+                  <span>Resolvidos no Mês:</span>
+                  <strong class="tech-resolved-count">128</strong>
+                </div>
+                <div class="tech-card-mobile-footer">
+                  <div class="tech-rating" aria-label="Avaliação: 4.85 estrelas">
+                    <span class="material-symbols-outlined star-icon" aria-hidden="true">star</span>
+                    <span>4.85</span>
+                  </div>
+                  <div class="status-wrapper">
+                    <span class="status-dot available" aria-hidden="true"></span>
+                    <span class="status-text">Disponível</span>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Técnico 4 -->
+              <article class="tech-card-mobile" aria-label="Técnico Roberto Nunes, Departamento Predial, 110 chamados resolvidos, nota 4.75, status Ausente">
+                <div class="tech-card-mobile-header">
+                  <div class="tech-profile">
+                    <img alt="Foto de perfil de Roberto Nunes" class="tech-avatar" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAqcZnK-rthrQBDJMrIFXOWpJjTuBX5hzWGH7gyMRwjpdxcwqnJKYiFEzN0iJFYuutr3VB1az8JOwrH29ONZ4HYlDkOKzzkDJUOYELdbZYPwpqkJmrKikE69vGVuGh4nhWp-iieu4P0pmul_yEOY1eBJR_svyd1DTiRbNjN1E07adlKJdI9q7W_skAO8gs1TVBWTK6lfodp5tlE-1bHqOx_XhUxIhFBiOVX_UKBmgEKlIMncnWDwi8Dtmt_AIsQi6VJm8zh0qUYANY" loading="lazy">
+                    <span class="tech-name">Roberto Nunes</span>
+                  </div>
+                  <span class="badge-category badge-building">PREDIAL</span>
+                </div>
+                <div class="tech-card-mobile-body">
+                  <span>Resolvidos no Mês:</span>
+                  <strong class="tech-resolved-count">110</strong>
+                </div>
+                <div class="tech-card-mobile-footer">
+                  <div class="tech-rating" aria-label="Avaliação: 4.75 estrelas">
+                    <span class="material-symbols-outlined star-icon" aria-hidden="true">star</span>
+                    <span>4.75</span>
+                  </div>
+                  <div class="status-wrapper">
+                    <span class="status-dot away" aria-hidden="true"></span>
+                    <span class="status-text">Ausente</span>
+                  </div>
+                </div>
+              </article>
+
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+  </div>
+
+  <!-- Comportamentos em JavaScript Dedicado -->
+  <script src="js/app.js"></script>
+</body>
+</html>
